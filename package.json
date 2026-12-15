@@ -1,0 +1,14 @@
+{
+  "name": "tool-room-manager",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LAN-only tool room gauge and cutting-tool manager with keyboard-wedge barcode support and tamper-evident audit log.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "check": "node --check server.js && node --check lib/store.js && node --check public/app.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

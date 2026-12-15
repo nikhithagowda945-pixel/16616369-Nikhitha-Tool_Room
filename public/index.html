@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tool Room Manager</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="login" class="login-overlay">
+    <form id="loginForm" class="login-card">
+      <div class="login-brand">
+        <div class="brand-mark">TR</div>
+        <div>
+          <h1>Tool Room Manager</h1>
+          <p>LAN-only gauge &amp; cutting-tool control</p>
+        </div>
+      </div>
+      <label for="loginId">Badge or name</label>
+      <input id="loginId" name="badgeOrName" placeholder="B1001 or Lakshmi" autocomplete="off" autofocus>
+      <label for="loginPin">PIN</label>
+      <input id="loginPin" name="pin" type="password" placeholder="PIN" autocomplete="off">
+      <button class="primary wide" type="submit">Sign in to the window</button>
+      <p id="loginError" class="error-text"></p>
+      <details class="demo-creds">
+        <summary>Demo credentials</summary>
+        <ul>
+          <li><b>B1001</b> / 1111 — Lakshmi (keeper)</li>
+          <li><b>B1002</b> / 2222 — Priya (backup keeper)</li>
+          <li><b>B3001</b> / 4444 — Ramesh (supervisor)</li>
+          <li><b>B2001</b> / 3333 — Devraj (quality)</li>
+          <li><b>B4001</b> / 5555 — Prakash (admin)</li>
+        </ul>
+      </details>
+    </form>
+  </div>
+
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark small">TR</div>
+        <div>
+          <strong>Tool Room Manager</strong>
+          <span class="muted">Gauge &amp; cutting-tool control</span>
+        </div>
+      </div>
+      <div class="top-stats" id="topStats"></div>
+      <div class="user-box">
+        <div>
+          <strong id="userName">—</strong>
+          <span class="muted" id="userRoles">—</span>
+        </div>
+        <button id="switchUser" class="ghost small">Switch user</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav class="tabs" id="tabs">
+        <button class="tab active" data-tab="window"><span>1</span> Window</button>
+        <button class="tab" data-tab="inventory"><span>2</span> Inventory</button>
+        <button class="tab" data-tab="calibration"><span>3</span> Calibration</button>
+        <button class="tab" data-tab="reservations"><span>4</span> Reservations</button>
+        <button class="tab" data-tab="reconciliation"><span>5</span> Shift close</button>
+        <button class="tab" data-tab="audit"><span>6</span> Audit</button>
+        <button class="tab" data-tab="admin"><span>7</span> Admin</button>
+      </nav>
+
+      <main class="content">
+        <section class="panel active" id="tab-window">
+          <div class="window-grid">
+            <div class="card scanner-card">
+              <div class="card-head">
+                <div>
+                  <h2>Window scanner</h2>
+                  <p class="muted">Scan badge → job → item. Enter commits. Typing works too.</p>
+                </div>
+                <span class="live-dot">LIVE</span>
+              </div>
+
+              <div class="context-row">
+                <div class="context-box">
+                  <span class="label">Operator</span>
+                  <strong id="ctxBorrower">— none —</strong>
+                </div>
+                <div class="context-box">
+                  <span class="label">Job</span>
+                  <strong id="ctxJob">— none —</strong>
+                </div>
+              </div>
+
+              <div id="pendingBar" class="pending-bar" hidden>
+                Gauge ready — scan the <b>job code</b> now to finish the issue.
+              </div>
+
+              <div class="scan-wrap">
+                <input id="scanInput" class="scan-input" placeholder="SCAN BADGE, ITEM OR JOB…" autocomplete="off" spellcheck="false">
+                <div class="scan-hint">Keyboard-wedge scanner types code + Enter. Input stays focused.</div>
+              </div>
+
+              <div id="scanResult" class="result-banner idle">Ready for next scan.</div>
+
+              <div class="controls">
+                <div class="control-group">
+                  <span class="label">Cutting tools</span>
+                  <div class="segmented">
+                    <button id="modeIssue" class="seg active" data-mode="issue">Issue</button>
+                    <button id="modeReturn" class="seg" data-mode="return">Return</button>
+                  </div>
+                </div>
+                <div class="control-group">
+                  <span class="label">Qty</span>
+                  <div class="qty-control">
+                    <button id="qtyMinus" class="ghost small">−</button>
+                    <input id="qtyInput" type="number" min="1" max="999" value="1">
+                    <button id="qtyPlus" class="ghost small">+</button>
+                  </div>
+                </div>
+                <div class="control-group" id="returnConditionGroup">
+                  <span class="label">Return condition</span>
+                  <div class="segmented">
+                    <button id="condGood" class="seg active" data-cond="good">Good</button>
+                    <button id="condWorn" class="seg" data-cond="worn">Worn / scrap</button>
+                  </div>
+                </div>
+                <div class="control-group right">
+                  <span class="label">Corrections</span>
+                  <button id="undoBtn" class="warn">Undo last scan</button>
+                </div>
+              </div>
+
+              <div class="policy-note">
+                <b>Quality policy:</b> an expired or failed gauge can never be issued. No override is available.
+              </div>
+            </div>
+
+            <div class="card side-card">
+              <div class="card-head"><h2>Window state</h2><span class="muted" id="clock">—</span></div>
+              <div id="windowStats" class="mini-stats"></div>
+              <h3>Recent events</h3>
+              <div id="recentEvents" class="event-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="tab-inventory">
+          <div class="card">
+            <div class="card-head">
+              <div><h2>Inventory</h2><p class="muted">Serialized gauges and counted cutting tools.</p></div>
+              <div class="filters">
+                <input id="invSearch" placeholder="Search code, serial, name…">
+                <select id="invKind"><option value="all">All types</option><option value="gauge">Gauges</option><option value="tool">Tools</option></select>
+              </div>
+            </div>
+            <div class="table-wrap"><table id="inventoryTable"></table></div>
+          </div>
+        </section>
+
+        <section class="panel" id="tab-calibration">
+          <div class="card">
+            <div class="card-head">
+              <div><h2>Calibration control</h2><p class="muted">Expired gauges are hard-blocked at the window. Due within 7 days is flagged.</p></div>
+            </div>
+            <div class="table-wrap"><table id="calibrationTable"></table></div>
+          </div>
+          <div class="card" id="affectedCard" hidden>
+            <div class="card-head"><h2>Jobs touched since last pass</h2><span id="affectedGauge" class="muted"></span></div>
+            <div id="affectedJobs" class="job-chips"></div>
+            <p id="affectedSummary" class="muted"></p>
+          </div>
+        </section>
+
+        <section class="panel" id="tab-reservations">
+          <div class="card">
+            <div class="card-head"><div><h2>Reservations</h2><p class="muted">Hold a gauge for first-piece inspection or a named job.</p></div></div>
+            <form id="reserveForm" class="form-grid">
+              <div><label>Gauge</label><select id="reserveItem"></select></div>
+              <div><label>Job code</label><input id="reserveJob" placeholder="J-2401 FIRST-PIECE"></div>
+              <div><label>For operator (optional)</label><select id="reserveUser"><option value="">Any operator</option></select></div>
+              <div><label>Until</label><input id="reserveUntil" type="date"></div>
+              <div class="span-2"><label>Note</label><input id="reserveNote" placeholder="Tomorrow first-piece inspection"></div>
+              <div class="span-2"><button class="primary" type="submit">Create reservation</button></div>
+            </form>
+            <div class="table-wrap"><table id="reservationTable"></table></div>
+          </div>
+        </section>
+
+        <section class="panel" id="tab-reconciliation">
+          <div class="card">
+            <div class="card-head">
+              <div><h2>Shift close &amp; reconciliation</h2><p class="muted">Everything out must be back or explained.</p></div>
+            </div>
+            <div class="table-wrap"><table id="loanTable"></table></div>
+            <h3>Mark an operator off shift</h3>
+            <div class="inline-form"><select id="offShiftUser"></select><button id="offShiftBtn" class="warn">Mark off shift</button></div>
+          </div>
+        </section>
+
+        <section class="panel" id="tab-audit">
+          <div class="card">
+            <div class="card-head">
+              <div><h2>Audit trail</h2><p class="muted">Append-only, hash-chained. Corrections are new events, never edits.</p></div>
+              <div class="button-row">
+                <button id="verifyAudit" class="ghost">Verify chain</button>
+                <a id="exportCsv" class="button ghost" href="/api/audit/export?format=csv">Export CSV</a>
+                <a id="exportJson" class="button ghost" href="/api/audit/export?format=json">Export JSON</a>
+              </div>
+            </div>
+            <div id="auditStatus" class="audit-status"></div>
+            <div class="table-wrap tall"><table id="auditTable"></table></div>
+          </div>
+        </section>
+
+        <section class="panel" id="tab-admin">
+          <div class="admin-grid">
+            <div class="card">
+              <div class="card-head"><h2>Add user</h2></div>
+              <form id="userForm" class="form-grid">
+                <div><label>Name</label><input id="newUserName" required></div>
+                <div><label>Badge</label><input id="newUserBadge" required></div>
+                <div><label>PIN</label><input id="newUserPin" required></div>
+                <div><label>Roles</label><select id="newUserRoles" multiple size="5">
+                  <option value="keeper">keeper</option><option value="supervisor">supervisor</option>
+                  <option value="quality">quality</option><option value="admin">admin</option><option value="operator">operator</option>
+                </select></div>
+                <div class="span-2"><button class="primary" type="submit">Add user</button></div>
+              </form>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>Add item</h2></div>
+              <form id="itemForm" class="form-grid">
+                <div><label>Kind</label><select id="newItemKind"><option value="gauge">Gauge</option><option value="tool">Cutting tool</option></select></div>
+                <div><label>Code / label</label><input id="newItemCode" required placeholder="G-006 or CT-DRL-8"></div>
+                <div><label>Name</label><input id="newItemName" required></div>
+                <div><label>Serial (gauges)</label><input id="newItemSerial" placeholder="VC2231"></div>
+                <div><label>Extra aliases (comma)</label><input id="newItemAliases" placeholder="CAL-006, VC 2231"></div>
+                <div><label>Location</label><input id="newItemLocation"></div>
+                <div id="openingQtyWrap"><label>Opening qty (tools)</label><input id="newItemQty" type="number" min="0" value="0"></div>
+                <div id="calDueWrap"><label>Calibration due (gauges)</label><input id="newItemDue" type="date"></div>
+                <div class="span-2"><button class="primary" type="submit">Add item</button></div>
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div id="toast" class="toast" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>
