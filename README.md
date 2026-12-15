@@ -48,6 +48,15 @@ This registers a Windows scheduled task named **Tool Room Manager** that starts 
 
 Docker is not required. If you want it containerised, mount `./data` as a volume so the audit log persists.
 
+## Secrets and environment
+
+This app needs **no API keys** and makes no outbound network calls. Runtime settings are limited to `PORT` (default `8080`) and `HOST` (default `0.0.0.0`).
+
+If you ever add a secret or key:
+- Keep it in a local `.env` file (never in source code or docs).
+- `.env` and `.env.*` are listed in `.gitignore` and must never be committed or pushed. Only `.env.example` with placeholder names is allowed.
+- Do not paste keys into issues, screenshots, or chat.
+
 ## Demo sign-ins
 
 | Badge | PIN | Role |

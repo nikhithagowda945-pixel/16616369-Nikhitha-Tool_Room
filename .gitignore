@@ -1,5 +1,16 @@
-﻿node_modules/
-data/events.log
-*.tmp
+﻿# Dependencies
+node_modules/
+
+# Environment / secrets — never commit these
+.env
+.env.*
+!.env.example
+
+# Runtime data (audit log and any other local state)
+data/
 *.log
+*.tmp
+
+# OS / editor noise
 .DS_Store
+Thumbs.db
