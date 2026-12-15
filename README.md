@@ -138,6 +138,12 @@ data/events.log           Created on first run — your audit record
 - `F2` — jump to the window scanner
 - `Esc` — clear the scanner input
 
+## Domain glossary
+
+- **Calibration / Non-Conformance:** Periodic verification of a measuring gauge against a reference standard. Using an expired gauge invalidates quality compliance for every manufactured part it measured. In this app, expired or failed gauges are hard-blocked at the window and a calibration failure lists every affected job since the last pass.
+- **First-Piece Inspection:** Quality verification of the first machined part after a CNC setup before starting batch production. The demo job `J-2401 FIRST-PIECE` follows this workflow (for example, micrometer `G-004` can be reserved for it).
+- **Keyboard-Wedge USB Scanner:** A hardware barcode scanner that emulates a keyboard by rapidly typing scanned characters followed by the Enter key. The window's always-focused input consumes badge, job, and item codes from it with no scanner driver or SDK.
+
 ## Known boundaries
 
 - The scanner is treated as a trusted keyboard. Anyone with access to the browser session can act as the signed-in user.
