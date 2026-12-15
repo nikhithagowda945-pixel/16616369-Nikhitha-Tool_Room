@@ -69,10 +69,20 @@ If you ever add a secret or key:
 
 Operators are **badge only** (they cannot sign in to the window): `B-0101` Ravi (active), `B-0102` Meena (active), `B-0103` Karthik (inactive — left 2026-10-10, included to demonstrate the hard block).
 
-Sample opening inventory (seeded on first run, dates relative to today):
-- `G-001` Vernier caliper 0–150 mm, serial `VC-2231` — calibration expired, issued to Meena (`B-0102`) with **no job code recorded**.
-- `G-002` Micrometer 0–25 mm, serial `MM-0412` — calibrated, currently in the tool room and **reserved** for tomorrow.
-- Extra demo items: `G-003` bore gauge (expired), `G-004` micrometer 25–50 mm, `G-005` caliper 150–300 mm, and counted cutting tools `CT-DRL-6.5`, `CT-EM-12`, `CT-INS-CNMG`, `CT-DRL-3.0`.
+Sample opening inventory (seeded on first run; calibration/reservation dates are relative to today so the sample states hold on any day):
+
+| ID | Item description | Type / serial | Calibrated until / stock | Current status |
+|---|---|---|---|---|
+| G-001 | Vernier caliper 0–150 mm | Gauge / VC-2231 | today − 2 days (EXPIRED) | Issued to B-0102 Meena (no job!) |
+| G-002 | Micrometer 0–25 mm | Gauge / MM-0412 | today + 18 days | In tool room (Reserved for tomorrow) |
+| G-003 | Micrometer 25–50 mm | Gauge / MM-0413 | today (DUE TODAY) | Issued to B-0103 Karthik (LEFT!) |
+| G-004 | Bore gauge 18–35 mm | Gauge / BG-0077 | today + 1 day (DUE IN 1 DAY) | Issued to B-0101 Ravi on J-5502 |
+| G-005 | Height gauge 300 mm | Gauge / HG-0150 | today + 40 days | In tool room |
+| G-007 | Dial indicator 0.01 mm | Gauge / DI-0932 | today + 25 days | Sent out for calibration |
+| T-101 | Carbide drill 8.0 mm | Cutting tool (counted) | Stock: 12 · Min: 4 | 2 issued to B-0101 Ravi on J-5501 |
+| T-102 | End mill 10 mm, 4 flute | Cutting tool (counted) | Stock: 6 · Min: 3 | In cupboard |
+| T-103 | Insert CNMG 120408 (pcs) | Cutting tool (counted) | Stock: 40 · Min: 20 | In cupboard |
+| T-104 | Tap M10 x 1.5 | Cutting tool (counted) | Stock: 3 · Min: 2 | 1 issued & returned by B-0102 Meena |
 
 Sign in with a badge or a name. The logged-in user is the **actor** in the audit trail. Scanning an operator badge selects the **borrower**. The backup keeper can run the window when Lakshmi is away.
 
@@ -81,9 +91,9 @@ Sign in with a badge or a name. The logged-in user is the **actor** in the audit
 ### Fast issue at shift start
 
 1. Scan the operator badge (`B-0101`) or type their name (`Ravi`) + Enter.
-2. Scan the job code (`J-2401`) once. It stays as the current job until changed.
+2. Scan the job code (`J-5501` or `J-2401`) once. It stays as the current job until changed.
 3. Scan the item:
-   - Gauge code (`G-001`), serial (`VC-2231`), lowercase (`g001`), or handwritten spacing (`mm 0412`) all resolve.
+   - Gauge code (`G-005`), serial (`HG-0150`), lowercase (`g005`), or handwritten spacing (`mm 0412`) all resolve.
    - If no job is set yet, the first gauge scan is held and the window asks for a job code. Scan it and the issue completes.
    - Cutting tools issue using the qty shown in the controls (default 1).
 

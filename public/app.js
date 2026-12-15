@@ -430,10 +430,12 @@ function bindEvents() {
 }
 
 async function submitScan() {
+  if (state.scanBusy) return; // ignore a double-trigger while the first scan is in flight
   const input = $('#scanInput');
   const value = input.value.trim();
   input.value = '';
   if (!value) return focusScanner();
+  state.scanBusy = true;
   try {
     const result = await api('/api/scan', { method: 'POST', body: { input: value } });
     state.session = result.session;
@@ -446,6 +448,9 @@ async function submitScan() {
     state.lastResult = { ok: false, message: error.message };
     renderResult();
     showToast(error.message, 'bad');
+    focusScanner();
+  } finally {
+    state.scanBusy = false;
     focusScanner();
   }
 }
@@ -558,6 +563,7 @@ function eventSummary(event) {
     case 'CORRECTION': return `Undo / correction of event #${p.reverses}`;
     case 'CALIBRATION_PASS': return `Calibration passed: ${itemCode(p.itemId)} → ${p.nextDueAt}`;
     case 'CALIBRATION_FAIL': return `CALIBRATION FAILED: ${itemCode(p.itemId)}`;
+    case 'CALIBRATION_SENT': return `Sent for calibration: ${itemCode(p.itemId)}`;
     case 'RESERVATION_CREATED': return `Reserved ${itemCode(p.itemId)} for ${p.jobCode || 'any job'}`;
     case 'RESERVATION_RELEASED': return `Released reservation #${p.id}`;
     case 'EXPLANATION_ADDED': return `Explanation added for ${itemCode(state.data.loans.find((l) => l.id === p.loanId)?.itemId)}`;
@@ -575,11 +581,13 @@ function statusPill(item) {
     if (item.status === 'issued') return pill('Issued', 'info');
     if (item.status === 'reserved') return pill('Reserved', 'purple');
     if (item.status === 'quarantined') return pill('Quarantined', 'bad');
+    if (item.status === 'out_for_calibration') return pill('Out for calibration', 'warn');
     return pill('Available', 'ok');
   }
+  const minQty = Number(item.minQty || 0);
   if (item.qtyOnHand <= 0) return pill('Out of stock', 'bad');
-  if (item.qtyOnHand <= 3) return pill(`Low: ${item.qtyOnHand}`, 'warn');
-  return pill(`On hand: ${item.qtyOnHand}`, 'ok');
+  if (minQty && item.qtyOnHand <= minQty) return pill(`Low: ${item.qtyOnHand} (min ${minQty})`, 'warn');
+  return pill(`On hand: ${item.qtyOnHand}${minQty ? ` / min ${minQty}` : ''}`, 'ok');
 }
 
 function calibrationPill(item) {

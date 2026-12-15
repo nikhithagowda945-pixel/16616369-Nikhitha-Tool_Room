@@ -231,6 +231,9 @@ function issueGauge(ctx, item) {
   if (item.calibrationFailedAt || item.status === 'quarantined') {
     return rejectIssue(ctx, item, 'QUARANTINED', `HARD BLOCK: ${item.code} failed calibration and is quarantined.`);
   }
+  if (item.status === 'out_for_calibration') {
+    return rejectIssue(ctx, item, 'OUT_FOR_CALIBRATION', `BLOCKED: ${item.code} is sent out for calibration.`);
+  }
   if (store.calibrationState(item) === 'expired') {
     return rejectIssue(ctx, item, 'EXPIRED_GAUGE', `HARD BLOCK: ${item.code} calibration expired ${item.calibrationDueAt}. Quality policy forbids issue.`);
   }
@@ -568,7 +571,7 @@ async function handleApi(req, res, url) {
     const body = await readJson(req);
     const item = store.state.items.get(body.itemId) || findItem(body.itemCode || body.query);
     if (!item || item.kind !== 'gauge') return send(res, 400, { ok: false, error: 'Pick a gauge to reserve.' });
-    if (item.status === 'issued' || item.status === 'quarantined' || store.calibrationState(item) === 'expired') {
+    if (item.status === 'issued' || item.status === 'quarantined' || item.status === 'out_for_calibration' || store.calibrationState(item) === 'expired') {
       return send(res, 400, { ok: false, error: 'That gauge cannot be reserved in its current state.' });
     }
     if (store.activeReservations(item.id).length) {

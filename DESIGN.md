@@ -73,6 +73,20 @@ All mutations append an event:
 - Each event fsynced before success response; restart replays log.
 - Incomplete trailing line (power cut) is truncated to last complete event; a hash mismatch in a complete line is treated as tampering and startup fails.
 
+## Open design questions (resolved)
+
+1. **Lakshmi ("let me issue a 1-day-late gauge") vs. Devraj ("expired gauge = hard non-conformance").**
+   Quality policy wins: an expired gauge is a hard block at the window, with no keeper override. Only the `quality` role can change calibration state. `calibrated_until` is inclusive: a gauge calibrated until `2026-11-10` is valid through the end of **2026-11-10** in the tool-room PC's local timezone (shown as "due today") and is expired from **00:00 on 2026-11-11**. `Store.calibrationState` implements this (`due < startOfToday()` → expired).
+
+2. **Gauge valid when issued but expired while still out; issued to Karthik after his exit date.**
+   History is never rewritten. A gauge that expires while on loan stays issued; scanning it returns the loan normally. After return it is `available` but `calibrationState = expired`, so it cannot be issued again until quality records a pass. A loan to an inactive/left operator (e.g. `G-003` with Karthik) is flagged in Shift close (`borrower inactive/left`); future issues to an inactive borrower are hard-blocked, but the existing loan can still be returned and reconciled with an audited explanation. No silent auto-return or back-dated edit.
+
+3. **Double-issuing `G-002` from two tabs or a double-trigger scanner.**
+   The server is single-threaded and command handling is synchronous: checking state and appending the event (including `fsync`) happen without yielding, so concurrent requests serialize. The first issue moves the gauge to `issued`; the second request sees it already issued (and/or reserved) and cannot double-issue it. On the client, `submitScan` ignores a second trigger while the first request is in flight (`state.scanBusy`), preventing a double-trigger from issuing then immediately returning the same gauge.
+
+4. **Undo without violating the tamper-proof audit trail.**
+   "Undo last scan" never edits or deletes an event. It appends a `CORRECTION` event referencing the original `seq` and applying the compensating stock/loan movement. Originals remain in the hash chain, the audit view labels corrections, and only the actor's own last reversible transaction can be undone. A gauge issue already returned cannot be undone; use a normal issue/return cycle.
+
 ## Deployment / operations
 - Run: `node --no-warnings server.js` or `start.bat`.
 - Auto-restart: `install-autostart.ps1` registers a Windows logon scheduled task; `start.bat` can be used with a process supervisor. (Docker optional; not included.)

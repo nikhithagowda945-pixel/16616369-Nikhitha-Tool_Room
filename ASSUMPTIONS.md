@@ -32,8 +32,10 @@ The following assumptions were made while designing and building the Tool Room G
 - The scanner is trusted input equivalent to the keyboard. A BLE or network scanner is out of scope.
 
 ## Calibration and quality policy
-- Calibration is day-granular in the tool-room PC's local timezone. A gauge is expired when its due date is before today.
-- Gauges due within **7 days** are flagged as warnings; this threshold is an assumption. *(confirm warning window)*
+- Calibration is day-granular in the tool-room PC's local timezone. `calibrated_until` is **inclusive**: a gauge valid until `2026-11-10` is valid through the end of Nov 10 and expired from 00:00 on Nov 11. A gauge is expired when its due date is before today.
+- Gauges due within **7 days** (including due today / due tomorrow) are flagged as warnings; this threshold is an assumption. *(confirm warning window)*
+- A gauge that expires while out on loan stays issued until returned; it is then blocked from re-issue until quality passes it. Loans to inactive/left operators remain returnable and are flagged for shift-close reconciliation; no history is rewritten.
+- Override policy: there is no keeper override for expired gauges. *(conflict resolved in favour of quality non-conformance policy)*
 - An expired, quarantined, or failed gauge is a **hard block** — there is no keeper override.
 - Recording a calibration **fail** takes the gauge out of service immediately and identifies every job that used it since its last pass. Historical records are never rewritten.
 - Calibration certificates are recorded by reference string only; the app does not store uploaded certificate files.
