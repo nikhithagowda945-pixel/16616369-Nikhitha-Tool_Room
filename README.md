@@ -63,11 +63,16 @@ If you ever add a secret or key:
 |---|---|---|
 | B1001 | 1111 | Lakshmi — keeper |
 | B1002 | 2222 | Priya — backup keeper |
-| B3001 | 4444 | Ramesh — supervisor |
-| B2001 | 3333 | Devraj — quality |
+| B3001 | 3333 | Ramesh — supervisor |
+| B2001 | 4444 | Devraj — quality |
 | B4001 | 5555 | Prakash — admin |
 
-Operators: `B5001` Arun, `B5003` Suresh, `B5004` Meena, `B5005` Vijay (PINs `6001`, `6003`, `6004`, `6005`). `B5002` Karthik is intentionally inactive to demonstrate the hard block.
+Operators are **badge only** (they cannot sign in to the window): `B-0101` Ravi (active), `B-0102` Meena (active), `B-0103` Karthik (inactive — left 2026-10-10, included to demonstrate the hard block).
+
+Sample opening inventory (seeded on first run, dates relative to today):
+- `G-001` Vernier caliper 0–150 mm, serial `VC-2231` — calibration expired, issued to Meena (`B-0102`) with **no job code recorded**.
+- `G-002` Micrometer 0–25 mm, serial `MM-0412` — calibrated, currently in the tool room and **reserved** for tomorrow.
+- Extra demo items: `G-003` bore gauge (expired), `G-004` micrometer 25–50 mm, `G-005` caliper 150–300 mm, and counted cutting tools `CT-DRL-6.5`, `CT-EM-12`, `CT-INS-CNMG`, `CT-DRL-3.0`.
 
 Sign in with a badge or a name. The logged-in user is the **actor** in the audit trail. Scanning an operator badge selects the **borrower**. The backup keeper can run the window when Lakshmi is away.
 
@@ -75,10 +80,10 @@ Sign in with a badge or a name. The logged-in user is the **actor** in the audit
 
 ### Fast issue at shift start
 
-1. Scan the operator badge (`B5001`) or type their name (`Arun`) + Enter.
+1. Scan the operator badge (`B-0101`) or type their name (`Ravi`) + Enter.
 2. Scan the job code (`J-2401`) once. It stays as the current job until changed.
 3. Scan the item:
-   - Gauge code (`G-001`), serial (`VC2231`), lowercase (`g001`), or handwritten spacing (`mm 0412`) all resolve.
+   - Gauge code (`G-001`), serial (`VC-2231`), lowercase (`g001`), or handwritten spacing (`mm 0412`) all resolve.
    - If no job is set yet, the first gauge scan is held and the window asks for a job code. Scan it and the issue completes.
    - Cutting tools issue using the qty shown in the controls (default 1).
 

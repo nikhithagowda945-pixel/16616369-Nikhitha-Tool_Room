@@ -75,6 +75,6 @@ Key architectural and product decisions, with the reasoning behind them. Each en
 ## D11. Seed data and demo accounts
 **Decision:** Seed a small set of users, gauges, tools, and jobs on first run (guarded so re-seeding never duplicates records) to make the app demonstrable out of the box.
 
-**Why:** Lets the team evaluate every workflow immediately, including the expired-gauge block (`G-003`) and the inactive-operator block (`B5002`).
+**Why:** Lets the team evaluate every workflow immediately, including the expired-gauge block (`G-001`, `G-003`) and the inactive-operator block (`B-0103`).
 
 **Consequence:** Demo PINs are public in the README and must be changed/removed before real use.

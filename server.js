@@ -477,7 +477,7 @@ async function handleApi(req, res, url) {
   if (p === '/api/login' && method === 'POST') {
     const body = await readJson(req);
     const candidates = findUsers(body.badgeOrName || body.badge || body.name);
-    const user = candidates.find((u) => verifyPin(body.pin, u.pinHash));
+    const user = candidates.find((u) => !u.roles.includes('operator') && verifyPin(body.pin, u.pinHash));
     if (!user) return send(res, 401, { ok: false, error: 'Badge/name or PIN not recognised.' });
     const token = crypto.randomBytes(24).toString('hex');
     const ctx = { token, user, session: {

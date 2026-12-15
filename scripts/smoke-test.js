@@ -29,25 +29,46 @@ function assert(condition, message) {
 
 async function main() {
   const keeper = await login('B1001', '1111');
-  const quality = await login('B2001', '3333');
-  const supervisor = await login('B3001', '4444');
+  const quality = await login('B2001', '4444');
+  const supervisor = await login('B3001', '3333');
   console.log('Signed in keeper, quality, supervisor.');
 
-  let result = await call('/api/scan', { token: keeper, method: 'POST', body: { input: 'B5001' } });
-  assert(result.ok && result.session.borrowerName === 'Arun', 'badge scan selects operator');
+  const initial = await call('/api/state', { token: keeper });
+  const g1 = initial.items.find((item) => item.id === 'I-G001');
+  const g1Loan = initial.loans.find((loan) => loan.itemId === 'I-G001' && loan.status === 'open');
+  assert(g1.status === 'issued' && g1.calibrationState === 'expired', 'sample G-001 starts issued and expired');
+  assert(g1Loan && g1Loan.borrowerName === 'Meena' && g1Loan.jobCode === '', 'sample G-001 is with Meena with no job');
+  const g2 = initial.items.find((item) => item.id === 'I-G002');
+  assert(g2.status === 'reserved' && g2.activeReservations.length === 1, 'sample G-002 starts reserved');
+
+  let operatorLoginFailed = false;
+  try {
+    await login('B-0101', '6001');
+  } catch {
+    operatorLoginFailed = true;
+  }
+  assert(operatorLoginFailed, 'operators cannot sign in to the window');
+
+  let result = await call('/api/scan', { token: keeper, method: 'POST', body: { input: 'B-0101' } });
+  assert(result.ok && result.session.borrowerName === 'Ravi', 'badge scan selects operator');
   result = await call('/api/scan', { token: keeper, method: 'POST', body: { input: 'J-2401' } });
   assert(result.ok && result.session.jobCode === 'J-2401 FIRST-PIECE', 'job scan sets canonical job');
 
   result = await call('/api/scan', { token: keeper, method: 'POST', body: { input: 'G-001' } });
-  assert(result.ok && /Issued G-001/.test(result.message), 'gauge issue succeeds');
+  assert(result.ok && /Returned G-001/.test(result.message), 'scanning an issued gauge returns it');
   result = await call('/api/scan', { token: keeper, method: 'POST', body: { input: 'G-001' } });
-  assert(result.ok && /Returned G-001/.test(result.message), 'scanning issued gauge returns it');
+  assert(!result.ok && result.code === 'EXPIRED_GAUGE', 'expired G-001 cannot be re-issued');
+
+  result = await call('/api/scan', { token: keeper, method: 'POST', body: { input: 'G-005' } });
+  assert(result.ok && /Issued G-005/.test(result.message), 'gauge issue succeeds');
+  result = await call('/api/scan', { token: keeper, method: 'POST', body: { input: 'G-005' } });
+  assert(result.ok && /Returned G-005/.test(result.message), 'scanning issued gauge returns it');
 
   result = await call('/api/scan', { token: keeper, method: 'POST', body: { input: 'G-003' } });
   assert(!result.ok && result.code === 'EXPIRED_GAUGE', 'expired gauge is hard-blocked');
 
-  result = await call('/api/scan', { token: keeper, method: 'POST', body: { input: 'g001' } });
-  assert(result.ok && /Issued G-001/.test(result.message), 'lowercase label resolves to G-001');
+  result = await call('/api/scan', { token: keeper, method: 'POST', body: { input: 'g005' } });
+  assert(result.ok && /Issued G-005/.test(result.message), 'lowercase label resolves to G-005');
   result = await call('/api/undo', { token: keeper, method: 'POST' });
   assert(result.ok && /Undid gauge issue/.test(result.message), 'undo writes a correction event');
 
@@ -69,13 +90,13 @@ async function main() {
   result = await call('/api/scan', { token: keeper, method: 'POST', body: { input: 'G-004' } });
   assert(!result.ok && result.code === 'RESERVED', 'reservation blocks a different job');
 
-  result = await call('/api/calibration/I-G001/fail', {
+  result = await call('/api/calibration/I-G005/fail', {
     token: quality,
     method: 'POST',
     body: { note: 'Smoke test failure' }
   });
   assert(result.ok && result.affected.jobs.includes('J-2401 FIRST-PIECE'), 'calibration failure reports touched job');
-  result = await call('/api/scan', { token: keeper, method: 'POST', body: { input: 'G-001' } });
+  result = await call('/api/scan', { token: keeper, method: 'POST', body: { input: 'G-005' } });
   assert(!result.ok && result.code === 'QUARANTINED', 'failed gauge is quarantined');
 
   result = await call('/api/audit/verify', { token: quality });
