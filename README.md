@@ -10,13 +10,18 @@ A LAN-only web app for one tool-room PC, built for a busy **Unit-2 tool crib win
 - **Survives power cuts:** each event is flushed to disk with `fsync`. On restart the app replays the log and rebuilds state.
 - **LAN only:** the tool-room PC hosts the app; supervisor and quality PCs open it in a browser.
 
-## Run it
+## Run it (exact steps)
 
-Requires Node.js 22+ (already present on most modern Windows machines here).
+Requires **Node.js 22+** and Git. No `npm install` step is needed — the app has zero dependencies.
 
-```bat
-start.bat
+```powershell
+git clone https://github.com/nikhithagowda945-pixel/16616369-Nikhitha-Tool_Room.git
+cd 16616369-Nikhitha-Tool_Room
+node --version          # must print v22.x or newer
+node --no-warnings server.js
 ```
+
+On Windows you can double-click `start.bat` instead of the last command. The server prints `Tool Room Manager running at http://localhost:8080`.
 
 Then open:
 
@@ -35,6 +40,15 @@ To use another port:
 set PORT=8081
 node --no-warnings server.js
 ```
+
+To verify the build and run the smoke test (with the server running, on a fresh log):
+
+```powershell
+npm run check
+node scripts/smoke-test.js
+```
+
+The smoke test mutates the demo data; to reset to the sample opening inventory, stop the server, delete `data\events.log`, and start it again.
 
 ## Start automatically after power cuts
 
